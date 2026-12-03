@@ -13,11 +13,47 @@ public class Main {
                 Tic Tac Toe Game
                 ----------------""");
 
-        int turnCount = 1;
+        int roundOption = 1;
+        try {
+            System.out.println("""
+                How many rounds you want to play:
+                    1. One round
+                    2. Three rounds (best of 3):""");
+            roundOption = in.nextInt();
+
+            if (roundOption != 1 && roundOption != 2) {
+                System.out.println("Since you chose a number that is not in the option, we defaulted to option 1 (one round)");
+                roundOption = 1;
+            }
+        } catch (InputMismatchException e) {
+            System.out.println("Since you didn't input a number, we defaulted to option 1 (one round)");
+        }
+
+        int roundCount = 1;
+        int userRounds = 0;
+        int computerRounds = 0;
+
+        int turnCount = 0;
         boolean userTurn = false;
+        boolean newRound = true;
+
         while (true) {
+            if (roundOption == 2 && (userRounds >= 2 || computerRounds >= 2)) {
+                String winnerName = getWinner(userRounds);
+                System.out.println(winnerName + " won the game, the first to reach 2 rounds win.");
+                break;
+            }
+
             if (turnCount >= 9) {
                 System.out.println("Draw !!!");
+                if (roundOption == 1) {
+                    break;
+                }
+            }
+
+            if (roundOption == 2 && newRound) {
+                System.out.println("Round #" + roundCount + " just started!");
+                newRound = false;
             }
 
             displayBoard(board, turnCount);
@@ -70,15 +106,42 @@ public class Main {
             if (checkWin(board, userTurn)) {
                 displayBoard(board, turnCount);
                 if (userTurn) {
-                    System.out.println("You won !!!!!");
+                    if (roundOption == 2) {
+                        System.out.println("You won round #" + roundCount);
+                    } else {
+                        System.out.println("You won the game.");
+                    }
+                    userRounds++;
                 } else {
-                    System.out.println("Computer won !!!!!");
+                    if (roundOption == 2) {
+                        System.out.println("Computer won round #" + roundCount);
+                    } else {
+                        System.out.println("Computer won the game.");
+                    }
+                    computerRounds++;
                 }
-                break;
+
+                if (roundOption == 1) {
+                    break;
+                }
+
+                turnCount = 1;
+                board = new String[3][3];
+                roundCount++;
+                newRound = true;
+            } else {
+                turnCount++;
             }
 
             userTurn = !userTurn;
-            turnCount++;
+        }
+    }
+
+    public static String getWinner(int userRounds) {
+        if (userRounds >= 2) {
+            return "You";
+        } else {
+            return "Computer";
         }
     }
 
