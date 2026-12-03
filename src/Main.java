@@ -49,6 +49,11 @@ public class Main {
                 if (roundOption == 1) {
                     break;
                 }
+                turnCount = 1;
+                board = new String[3][3];
+                roundCount++;
+                newRound = true;
+                continue;
             }
 
             if (roundOption == 2 && newRound) {
