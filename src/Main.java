@@ -18,7 +18,7 @@ public class Main {
             System.out.println("""
                 How many rounds you want to play:
                     1. One round
-                    2. Three rounds (best of 3):""");
+                    2. First to win two rounds:""");
             roundOption = in.nextInt();
 
             if (roundOption != 1 && roundOption != 2) {
@@ -26,6 +26,7 @@ public class Main {
                 roundOption = 1;
             }
         } catch (InputMismatchException e) {
+            in.nextLine();
             System.out.println("Since you didn't input a number, we defaulted to option 1 (one round)");
         }
 
@@ -45,11 +46,12 @@ public class Main {
             }
 
             if (turnCount >= 9) {
+                displayBoard(board, turnCount);
                 System.out.println("Draw !!!");
                 if (roundOption == 1) {
                     break;
                 }
-                turnCount = 1;
+                turnCount = 0;
                 board = new String[3][3];
                 roundCount++;
                 newRound = true;
@@ -67,21 +69,16 @@ public class Main {
                 try {
                     System.out.println("Your turn");
 
-                    System.out.print("Please enter row (1-3): ");
-                    int row = in.nextInt();
+                    System.out.print("Please enter your position (1-9): ");
+                    int position = in.nextInt();
 
-                    if (row < 1 || row > 3) {
-                        System.out.println("Please enter a row between 1 - 3");
+                    if (position < 1 || position > 9) {
+                        System.out.println("Please enter a position between 1-9");
                         continue;
                     }
 
-                    System.out.print("Please enter column (1-3): ");
-                    int column = in.nextInt();
-
-                    if (column < 1 || column > 3) {
-                        System.out.println("Please enter a column between 1 - 3");
-                        continue;
-                    }
+                    int row = getRow(position);
+                    int column = getColumn(position);
 
                     if (!isValidTurn(board, row, column)) {
                         System.out.println("This row and column is already chosen!");
@@ -97,8 +94,9 @@ public class Main {
             } else {
                 System.out.println("Computer turn");
 
-                int randomRow = getRandomNumber();
-                int randomColumn = getRandomNumber();
+                int randomPosition = getRandomPosition();
+                int randomRow = getRow(randomPosition);
+                int randomColumn = getColumn(randomPosition);
 
                 // if not valid it will retry
                 if (!isValidTurn(board, randomRow, randomColumn)) {
@@ -107,6 +105,8 @@ public class Main {
 
                 playTurn(board, userTurn, randomRow, randomColumn);
             }
+
+            turnCount++;
 
             if (checkWin(board, userTurn)) {
                 displayBoard(board, turnCount);
@@ -130,16 +130,22 @@ public class Main {
                     break;
                 }
 
-                turnCount = 1;
+                turnCount = 0;
                 board = new String[3][3];
                 roundCount++;
                 newRound = true;
-            } else {
-                turnCount++;
             }
 
             userTurn = !userTurn;
         }
+    }
+
+    public static int getRow(int position) {
+        return (position - 1) / 3 + 1;
+    }
+
+    public static int getColumn(int position) {
+        return (position - 1) % 3 + 1;
     }
 
     public static String getWinner(int userRounds) {
@@ -204,10 +210,9 @@ public class Main {
         return board[row - 1][column - 1] == null;
     }
 
-    // assuming the board is 3x3
-    public static int getRandomNumber() {
+    public static int getRandomPosition() {
         Random random = new Random();
-        return random.nextInt(1, 4);   // a random number between 1 and 3
+        return random.nextInt(1, 10);   // a random number between 1 and 9
     }
 
     public static void displayBoard(String[][] board, int turnCount) {
