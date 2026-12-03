@@ -141,11 +141,11 @@ public class Main {
     }
 
     public static int getRow(int position) {
-        return (position - 1) / 3 + 1;
+        return (position - 1) / 3;
     }
 
     public static int getColumn(int position) {
-        return (position - 1) % 3 + 1;
+        return (position - 1) % 3;
     }
 
     public static String getWinner(int userRounds) {
@@ -200,14 +200,14 @@ public class Main {
 
     public static void playTurn(String[][] board, boolean userTurn, int row, int column) {
         if (userTurn) {
-            board[row - 1][column - 1] = "O";
+            board[row][column] = "O";
         } else {
-            board[row - 1][column - 1] = "X";
+            board[row][column] = "X";
         }
     }
 
     public static boolean isValidTurn(String[][] board, int row, int column) {
-        return board[row - 1][column - 1] == null;
+        return board[row][column] == null;
     }
 
     public static int getRandomPosition() {
