@@ -9,16 +9,23 @@ public class Main {
         String[][] board = new String[3][3];
 
         System.out.println("""
-                ----------------
+                =================================
                 Tic Tac Toe Game
-                ----------------""");
+                
+                Instructions:
+                    1. Don't choose a position that already chosen.
+                    2. Win by occupying the row, column or any diagonal.
+                    3. Have fun!
+                =================================""");
 
         int roundOption = 1;
         try {
             System.out.println("""
-                How many rounds you want to play:
-                    1. One round
-                    2. First to win two rounds:""");
+                    =================================
+                    How many rounds you want to play:
+                        1. One round
+                        2. First to win two rounds:
+                    =================================""");
             roundOption = in.nextInt();
 
             if (roundOption != 1 && roundOption != 2) {
@@ -35,11 +42,15 @@ public class Main {
         int computerRounds = 0;
 
         int turnCount = 0;
-        boolean userTurn = false;
+        boolean userTurn = true;
+        String userLetter = "";
         boolean newRound = true;
+        boolean justStarted = true;
+        boolean invalidTurn = false;
+        boolean roundStarterUser = true;
 
         while (true) {
-            if (roundOption == 2 && (userRounds >= 2 || computerRounds >= 2)) {
+            if (roundOption == 2 && isWinRoundsReached(userRounds, computerRounds)) {
                 String winnerName = getWinner(userRounds);
                 System.out.println(winnerName + " won the game, the first to reach 2 rounds win.");
                 break;
@@ -55,19 +66,66 @@ public class Main {
                 board = new String[3][3];
                 roundCount++;
                 newRound = true;
+                roundStarterUser = !roundStarterUser;
+                userTurn = roundStarterUser;
                 continue;
             }
 
-            if (roundOption == 2 && newRound) {
-                System.out.println("Round #" + roundCount + " just started!");
+            // the game still up, win condition not reached
+            if (newRound && !justStarted && !isWinRoundsReached(userRounds, computerRounds)) {
+                System.out.println("Since no one reached 2 rounds win yet, another round started.");
+            }
+
+            if (justStarted) {
+                // here we will ask the user for his letter and who will start first.
+                System.out.print("Please choose your letter X or O: ");
+                String letter = in.next().toUpperCase();    // if the user entered o it will be O
+
+                try {
+                    validateLetter(letter);
+                } catch (Exception e) {
+                    System.out.println(e.getMessage());
+
+                    // we reset the iteration and ask the user again for his letter
+                    continue;
+                }
+
+                userLetter = letter;
+
+                try {
+                    System.out.println("""
+                            Choose who will start first:
+                                1. You
+                                2. Computer""");
+                    int startFirstOption = in.nextInt();
+
+                    if (startFirstOption == 2) {
+                        userTurn = false;
+                    }
+
+                    roundStarterUser = userTurn;
+                } catch (InputMismatchException e) {
+                    in.nextLine();
+                    System.out.println("Since you entered an invalid option, we defaulted to user turn.");
+                }
+
+                justStarted = false;
+            }
+
+            if (newRound) {
+                printRoundDetails(roundCount, userRounds, computerRounds, userLetter);
                 newRound = false;
             }
 
-            displayBoard(board, turnCount);
+            if (!invalidTurn) {
+                displayBoard(board, turnCount);
+            }
 
             if (userTurn) {
                 try {
-                    System.out.println("Your turn");
+                    if (!invalidTurn) {
+                        System.out.println("Your turn");
+                    }
 
                     System.out.print("Please enter your position (1-9): ");
                     int position = in.nextInt();
@@ -82,17 +140,21 @@ public class Main {
 
                     if (!isValidTurn(board, row, column)) {
                         System.out.println("This row and column is already chosen!");
+                        invalidTurn = true;
                         continue;
                     }
 
-                    playTurn(board, userTurn, row, column);
+                    playTurn(board, userTurn, userLetter, row, column);
+                    invalidTurn = false;
                 } catch (InputMismatchException e) {
                     in.nextLine();
                     System.out.println("Please enter a number");
                     continue;
                 }
             } else {
-                System.out.println("Computer turn");
+                if (!invalidTurn) {
+                    System.out.println("Computer turn");
+                }
 
                 int randomPosition = getRandomPosition();
                 int randomRow = getRow(randomPosition);
@@ -100,15 +162,17 @@ public class Main {
 
                 // if not valid it will retry
                 if (!isValidTurn(board, randomRow, randomColumn)) {
+                    invalidTurn = true;
                     continue;
                 }
 
-                playTurn(board, userTurn, randomRow, randomColumn);
+                playTurn(board, userTurn, userLetter, randomRow, randomColumn);
+                invalidTurn = false;
             }
 
             turnCount++;
 
-            if (checkWin(board, userTurn)) {
+            if (checkWin(board, userTurn, userLetter)) {
                 displayBoard(board, turnCount);
                 if (userTurn) {
                     if (roundOption == 2) {
@@ -134,9 +198,33 @@ public class Main {
                 board = new String[3][3];
                 roundCount++;
                 newRound = true;
+                roundStarterUser = !roundStarterUser;
+                userTurn = roundStarterUser;
+                continue;
             }
 
             userTurn = !userTurn;
+        }
+    }
+
+    public static boolean isWinRoundsReached(int userRounds, int computerRounds) {
+        return userRounds >= 2 || computerRounds >= 2;
+    }
+
+    public static void printRoundDetails(int roundCount, int userRounds, int computerRounds, String userLetter) {
+        System.out.println("Round #" + roundCount + " has just started.");
+        System.out.println("=================================");
+        System.out.println(" Your wins (rounds): " + userRounds);
+        System.out.println(" Computer wins (rounds): " + computerRounds);
+        System.out.println("=================================");
+        System.out.println("Your letter: " + getTurnLetter(true, userLetter));
+        System.out.println("Computer letter: " + getTurnLetter(false, userLetter));
+        System.out.println("=================================");
+    }
+
+    public static void validateLetter(String letter) throws Exception {
+        if (!letter.equalsIgnoreCase("X") && !letter.equalsIgnoreCase("O")) {
+            throw new Exception("Please choose a valid letter X or O.");
         }
     }
 
@@ -156,8 +244,8 @@ public class Main {
         }
     }
 
-    public static boolean checkWin(String[][] board, boolean userTurn) {
-        String turnLetter = getTurnLetter(userTurn);
+    public static boolean checkWin(String[][] board, boolean userTurn, String userLetter) {
+        String turnLetter = getTurnLetter(userTurn, userLetter);
 
         // check first diagonal
         if (turnLetter.equals(board[0][0])
@@ -190,19 +278,24 @@ public class Main {
         return false;
     }
 
-    public static String getTurnLetter(boolean userTurn) {
-        String turnLetter = "X";
+    public static String getTurnLetter(boolean userTurn, String userLetter) {
         if (userTurn) {
-            turnLetter = "O";
+            return userLetter;
         }
-        return turnLetter;
+
+        if (userLetter.equalsIgnoreCase("O")) {
+            return "X";
+        } else {
+            return "O";
+        }
     }
 
-    public static void playTurn(String[][] board, boolean userTurn, int row, int column) {
+    public static void playTurn(String[][] board, boolean userTurn, String userLetter, int row, int column) {
+        String turnLetter = getTurnLetter(userTurn, userLetter);
         if (userTurn) {
-            board[row][column] = "O";
+            board[row][column] = turnLetter;
         } else {
-            board[row][column] = "X";
+            board[row][column] = turnLetter;
         }
     }
 
@@ -216,6 +309,7 @@ public class Main {
     }
 
     public static void displayBoard(String[][] board, int turnCount) {
+        System.out.println("=================================");
         System.out.println("Turn count: " + turnCount);
         for (String[] row : board) {
             for (int i = 0; i < board.length; i++) {
@@ -232,5 +326,6 @@ public class Main {
             }
             System.out.println();
         }
+        System.out.println("=================================");
     }
 }
